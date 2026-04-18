@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UnioraBot — Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0c0d10;
+    --surface:   #13141a;
+    --surface2:  #1a1c25;
+    --border:    #ffffff0d;
+    --accent:    #7c6bff;
+    --accent2:   #ff6b9d;
+    --accent3:   #6bffc8;
+    --text:      #e8eaf0;
+    --muted:     #6b7080;
+    --ticket:    #4a90e2;
+    --xp:        #f1c40f;
+    --shop:      #2ecc71;
+    --info:      #9b59b6;
+    --mod:       #e74c3c;
+    --event:     #e67e22;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+  }
+  .orb1 { width: 600px; height: 600px; background: radial-gradient(circle, #7c6bff33, transparent 70%); top: -200px; left: -100px; animation: drift 8s ease-in-out infinite alternate; }
+  .orb2 { width: 500px; height: 500px; background: radial-gradient(circle, #ff6b9d22, transparent 70%); bottom: -150px; right: -100px; animation: drift 10s ease-in-out infinite alternate-reverse; }
+  .orb3 { width: 400px; height: 400px; background: radial-gradient(circle, #6bffc822, transparent 70%); top: 40%; left: 60%; animation: drift 12s ease-in-out infinite alternate; }
+
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(30px, 20px) scale(1.05); } }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #7c6bff18;
+    border: 1px solid #7c6bff44;
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .pulse { width: 8px; height: 8px; background: var(--accent3); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+  .hero h1 {
+    font-size: clamp(52px, 9vw, 100px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    animation: fadeUp 0.6s 0.1s ease both;
+    position: relative;
+  }
+
+  .hero h1 .brand {
+    background: linear-gradient(135deg, #7c6bff, #ff6b9d, #6bffc8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.6;
+    font-weight: 400;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 48px;
+    animation: fadeUp 0.6s 0.3s ease both;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .meta-value {
+    font-size: 32px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .meta-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+  .hero-stack {
+    display: flex;
+    gap: 12px;
+    margin-top: 40px;
+    animation: fadeUp 0.6s 0.4s ease both;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .tag.accent { background: #7c6bff15; border-color: #7c6bff44; color: var(--accent); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    animation: fadeUp 0.6s 0.8s ease both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollAnim 2s ease-in-out infinite;
+  }
+  @keyframes scrollAnim { 0%,100% { opacity: 0.3; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.2); } }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  section { padding: 80px 0; position: relative; z-index: 1; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 560px;
+    font-weight: 400;
+    margin-bottom: 48px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border), transparent); margin: 0 24px; }
+
+  /* ── FEATURE GRID ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: inherit;
+  }
+
+  .feature-card:hover { transform: translateY(-4px); }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-card.ticket  { --c: #4a90e2; }
+  .feature-card.xp      { --c: #f1c40f; }
+  .feature-card.shop    { --c: #2ecc71; }
+  .feature-card.info    { --c: #9b59b6; }
+  .feature-card.social  { --c: #e67e22; }
+  .feature-card.welcome { --c: #ff6b9d; }
+
+  .feature-card { border-color: #ffffff0d; }
+  .feature-card:hover { border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+  .feature-card::before { background: radial-gradient(circle at top left, color-mix(in srgb, var(--c) 8%, transparent), transparent 70%); }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+    background: color-mix(in srgb, var(--c) 15%, transparent);
+  }
+
+  .card-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .card-desc  { font-size: 14px; color: var(--muted); line-height: 1.6; font-weight: 400; }
+
+  /* ── COMMANDS TABLE ── */
+  .cmd-section { margin-bottom: 48px; }
+
+  .cmd-group-title {
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cmd-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .cmd-row {
+    display: grid;
+    grid-template-columns: 220px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .cmd-row:hover { background: var(--surface2); border-color: #ffffff1a; }
+
+  .cmd-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent3);
+    font-weight: 500;
+  }
+
+  .cmd-desc { font-size: 14px; color: var(--muted); font-weight: 400; }
+
+  .cmd-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .badge-staff   { background: #e74c3c18; color: #e74c3c; border: 1px solid #e74c3c33; }
+  .badge-all     { background: #2ecc7118; color: #2ecc71; border: 1px solid #2ecc7133; }
+  .badge-ticket  { background: #4a90e218; color: #4a90e2; border: 1px solid #4a90e233; }
+
+  /* ── SETUP STEPS ── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: flex;
+    gap: 24px;
+    position: relative;
+    padding-bottom: 40px;
+  }
+
+  .step:last-child { padding-bottom: 0; }
+
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .step-line {
+    width: 1px;
+    flex: 1;
+    background: linear-gradient(to bottom, var(--accent)66, transparent);
+    margin-top: 8px;
+  }
+
+  .step-content { padding-top: 8px; }
+  .step-title   { font-size: 18px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+  .step-desc    { font-size: 14px; color: var(--muted); line-height: 1.6; font-weight: 400; }
+
+  .code-block {
+    margin-top: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    display: inline-block;
+  }
+
+  /* ── FILES GRID ── */
+  .files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+
+  .file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+
+  .file-card:hover { border-color: #ffffff1a; }
+
+  .file-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+
+  .file-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .file-desc { font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 400; }
+
+  .file-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  .tag-auto   { background: #2ecc7118; color: #2ecc71; border: 1px solid #2ecc7133; }
+  .tag-config { background: #f1c40f18; color: #f1c40f; border: 1px solid #f1c40f33; }
+
+  /* ── SHOP EXAMPLE ── */
+  .shop-example {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .shop-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+
+  .shop-body { padding: 20px; font-family: 'DM Mono', monospace; font-size: 13px; line-height: 2; }
+
+  .json-key    { color: #7c6bff; }
+  .json-str    { color: #6bffc8; }
+  .json-num    { color: #ff6b9d; }
+  .json-bool   { color: #f1c40f; }
+  .json-brace  { color: var(--muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-logo { font-size: 24px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    background: #0c0d10cc;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  .nav-links { display: flex; gap: 28px; }
+
+  .nav-links a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight-box {
+    background: linear-gradient(135deg, #7c6bff0d, #ff6b9d0d);
+    border: 1px solid #7c6bff33;
+    border-radius: 16px;
+    padding: 32px;
+    margin-top: 48px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .highlight-icon { font-size: 32px; flex-shrink: 0; }
+  .highlight-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .highlight-desc  { font-size: 14px; color: var(--muted); line-height: 1.6; font-weight: 400; }
+
+  /* ── ANIMATIONS ON SCROLL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">UnioraBot</div>
+  <div class="nav-links">
+    <a href="#fonctionnalites">Fonctionnalités</a>
+    <a href="#commandes">Commandes</a>
+    <a href="#setup">Installation</a>
+    <a href="#fichiers">Fichiers</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge">
+    <span class="pulse"></span>
+    discord.js v14 · node.js · rp server
+  </div>
+
+  <h1><span class="brand">UnioraBot</span></h1>
+  <p class="hero-sub">Le bot Discord tout-en-un conçu pour votre serveur RP. Tickets, XP, boutique, modération et bien plus.</p>
+
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-value">20+</span>
+      <span class="meta-label">Commandes</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-value">5</span>
+      <span class="meta-label">Catégories tickets</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-value">6</span>
+      <span class="meta-label">Modules</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-value">24/7</span>
+      <span class="meta-label">Pterodactyl</span>
+    </div>
+  </div>
+
+  <div class="hero-stack">
+    <span class="tag accent">Node.js 21</span>
+    <span class="tag accent">discord.js v14</span>
+    <span class="tag">Pterodactyl</span>
+    <span class="tag">JSON storage</span>
+    <span class="tag">Slash commands</span>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Défiler</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FONCTIONNALITÉS -->
+<section id="fonctionnalites">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Modules</div>
+      <h2 class="section-title">Tout ce dont votre<br>serveur a besoin.</h2>
+      <p class="section-desc">UnioraBot regroupe en un seul bot tout ce qu'un serveur RP attend : gestion, animation et récompenses.</p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card ticket reveal">
+        <div class="card-icon">🎫</div>
+        <div class="card-title">Tickets avancés</div>
+        <div class="card-desc">5 catégories distinctes (Recrutement, Entreprise, Gang, Boutique, En jeu). Dossiers Discord créés automatiquement. Formulaires, liens, claim, transfert, notation post-fermeture.</div>
+      </div>
+
+      <div class="feature-card xp reveal">
+        <div class="card-icon">⭐</div>
+        <div class="card-title">Système XP & Niveaux</div>
+        <div class="card-desc">Les membres gagnent de l'XP en chattant (cooldown 1 min). Passage de niveau automatique avec annonce dans le salon. Commande <code style="font-family:monospace;color:#f1c40f">/niveau</code> pour consulter sa progression.</div>
+      </div>
+
+      <div class="feature-card shop reveal">
+        <div class="card-icon">💰</div>
+        <div class="card-title">Boutique & Crédits</div>
+        <div class="card-desc">50 crédits gagnés à chaque passage de niveau. Boutique configurable via <code style="font-family:monospace;color:#2ecc71">shop.json</code>. Les codes cadeaux sont envoyés automatiquement en MP lors d'un rachat.</div>
+      </div>
+
+      <div class="feature-card welcome reveal">
+        <div class="card-icon">👋</div>
+        <div class="card-title">Bienvenue</div>
+        <div class="card-desc">Embed de bienvenue automatique dans un salon dédié à chaque arrivée. Affiche l'avatar, la date de création du compte et le numéro de membre.</div>
+      </div>
+
+      <div class="feature-card info reveal">
+        <div class="card-icon">🎭</div>
+        <div class="card-title">Rôles automatiques</div>
+        <div class="card-desc">Panel de boutons cliquables pour s'attribuer ou retirer des rôles. Configurable via <code style="font-family:monospace;color:#9b59b6">roles.json</code>. Jusqu'à 25 rôles par panel.</div>
+      </div>
+
+      <div class="feature-card social reveal">
+        <div class="card-icon">📅</div>
+        <div class="card-title">Animations & Événements</div>
+        <div class="card-desc">Sondages interactifs avec résultats en temps réel. Annonces stylisées. Événements RP avec date, lieu et description. Rappels personnels en MP.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMMANDES -->
+<section id="commandes">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Référence</div>
+      <h2 class="section-title">Toutes les commandes.</h2>
+      <p class="section-desc">Toutes les commandes utilisent le système de slash commands Discord. Les commandes <span style="color:#e74c3c;font-family:monospace">staff</span> nécessitent le rôle configuré.</p>
+    </div>
+
+    <!-- TICKETS -->
+    <div class="cmd-section reveal">
+      <div class="cmd-group-title">🎫 Tickets</div>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <span class="cmd-name">/setup-tickets</span>
+          <span class="cmd-desc">Envoie le panel d'ouverture de tickets dans le salon actuel</span>
+          <span class="cmd-badge badge-staff">STAFF</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/fermer</span>
+          <span class="cmd-desc">Ferme le ticket actuel (délai 5s + envoi notation en MP)</span>
+          <span class="cmd-badge badge-staff">STAFF</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/ajouter @membre</span>
+          <span class="cmd-desc">Ajoute un membre dans le ticket actuel</span>
+          <span class="cmd-badge badge-ticket">TICKET</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/retirer @membre</span>
+          <span class="cmd-desc">Retire un membre du ticket actuel</span>
+          <span class="cmd-badge badge-ticket">TICKET</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/stats</span>
+          <span class="cmd-desc">Statistiques globales (tickets ouverts/fermés, note moyenne, temps de résolution)</span>
+          <span class="cmd-badge badge-staff">STAFF</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- XP & CRÉDITS -->
+    <div class="cmd-section reveal">
+      <div class="cmd-group-title">⭐ XP & Crédits</div>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <span class="cmd-name">/niveau [@membre]</span>
+          <span class="cmd-desc">Affiche le niveau XP et la barre de progression d'un membre</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/solde [@membre]</span>
+          <span class="cmd-desc">Affiche le solde de crédits et le nombre de récompenses accessibles</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/boutique</span>
+          <span class="cmd-desc">Liste toutes les récompenses disponibles avec leur prix en crédits</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/réclamer &lt;id&gt;</span>
+          <span class="cmd-desc">Échange des crédits contre une récompense — code envoyé en MP</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFOS -->
+    <div class="cmd-section reveal">
+      <div class="cmd-group-title">ℹ️ Informations</div>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <span class="cmd-name">/userinfo [@membre]</span>
+          <span class="cmd-desc">Profil complet : ID, rôles, date d'arrivée, crédits</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/serverinfo</span>
+          <span class="cmd-desc">Informations détaillées sur le serveur (membres, salons, rôles...)</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/avatar [@membre]</span>
+          <span class="cmd-desc">Affiche l'avatar en grand format</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMATION -->
+    <div class="cmd-section reveal">
+      <div class="cmd-group-title">📢 Animation</div>
+      <div class="cmd-list">
+        <div class="cmd-row">
+          <span class="cmd-name">/annonce</span>
+          <span class="cmd-desc">Envoie un embed personnalisé dans un salon choisi (couleur, @everyone optionnel)</span>
+          <span class="cmd-badge badge-staff">STAFF</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/sondage &lt;question&gt;</span>
+          <span class="cmd-desc">Lance un vote Oui/Non/Abstention avec résultats en temps réel</span>
+          <span class="cmd-badge badge-staff">STAFF</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/event</span>
+          <span class="cmd-desc">Publie un événement RP avec titre, description, date et lieu</span>
+          <span class="cmd-badge badge-staff">STAFF</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/rappel &lt;message&gt; &lt;temps&gt;</span>
+          <span class="cmd-desc">Rappel personnel en MP après X minutes/heures/jours (max 7j)</span>
+          <span class="cmd-badge badge-all">TOUS</span>
+        </div>
+        <div class="cmd-row">
+          <span class="cmd-name">/setup-roles</span>
+          <span class="cmd-desc">Envoie le panel de rôles automatiques avec boutons cliquables</span>
+          <span class="cmd-badge badge-staff">STAFF</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INSTALLATION -->
+<section id="setup">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Déploiement</div>
+      <h2 class="section-title">Mise en place<br>sur Pterodactyl.</h2>
+      <p class="section-desc">Le bot tourne sur un egg Node.js générique. La configuration complète prend moins de 10 minutes.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-left">
+          <div class="step-num">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">Créer le bot sur Discord</div>
+          <div class="step-desc">Rendez-vous sur <strong>discord.com/developers/applications</strong> → New Application → Bot. Activez les 3 intents : <strong>Presence</strong>, <strong>Server Members</strong> et <strong>Message Content</strong>. Copiez le token généré.</div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-left">
+          <div class="step-num">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">Inviter le bot sur le serveur</div>
+          <div class="step-desc">OAuth2 → URL Generator → Cocher <strong>bot</strong> + <strong>applications.commands</strong> + permission <strong>Administrator</strong>. Ouvrir le lien généré et sélectionner le serveur.</div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-left">
+          <div class="step-num">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">Configurer Pterodactyl</div>
+          <div class="step-desc">Créer un serveur avec l'egg <strong>Node.js Generic</strong>. Paramètres recommandés :</div>
+          <div class="code-block">
+            Startup : node index.js<br>
+            Install : npm install<br>
+            RAM     : 512 MB<br>
+            Node    : v21+
+          </div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-left">
+          <div class="step-num">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">Upload & configurer</div>
+          <div class="step-desc">Uploader les fichiers <strong>index.js</strong>, <strong>config.json</strong>, <strong>package.json</strong>, <strong>roles.json</strong> et <strong>shop.json</strong>. Remplir <code style="font-family:monospace;color:#6bffc8">config.json</code> avec vos IDs Discord.</div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-left">
+          <div class="step-num">5</div>
+        </div>
+        <div class="step-content">
+          <div class="step-title">Lancer et initialiser</div>
+          <div class="step-desc">Cliquer sur <strong>Reinstall</strong> (exécute npm install), puis <strong>Start</strong>. Le bot créé automatiquement les 5 dossiers de tickets. Taper <code style="font-family:monospace;color:#6bffc8">/setup-tickets</code> dans le salon souhaité.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box reveal">
+      <div class="highlight-icon">⚠️</div>
+      <div>
+        <div class="highlight-title">Activer le Mode Développeur Discord</div>
+        <div class="highlight-desc">Pour copier les IDs de serveur, salons et rôles, activez le <strong>Mode développeur</strong> dans Paramètres Discord → Avancé → Mode développeur. Ensuite, clic droit sur n'importe quel élément → <em>Copier l'identifiant</em>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FICHIERS -->
+<section id="fichiers">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Fichiers</div>
+      <h2 class="section-title">Structure du projet.</h2>
+      <p class="section-desc">Tous les fichiers de données sont en JSON, lisibles et modifiables directement depuis Pterodactyl.</p>
+    </div>
+
+    <div class="files-grid reveal">
+      <div class="file-card">
+        <div class="file-icon">⚙️</div>
+        <div>
+          <div class="file-name">config.json</div>
+          <div class="file-desc">Token, IDs du serveur, salon de logs, salon de bienvenue, lien formulaire.</div>
+          <span class="file-tag tag-config">À CONFIGURER</span>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon">🎭</div>
+        <div>
+          <div class="file-name">roles.json</div>
+          <div class="file-desc">Liste des rôles disponibles dans le panel boutons. Ajouter label, emoji et roleId.</div>
+          <span class="file-tag tag-config">À CONFIGURER</span>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon">🛍️</div>
+        <div>
+          <div class="file-name">shop.json</div>
+          <div class="file-desc">Récompenses de la boutique. Définir id, nom, prix, description et codes.</div>
+          <span class="file-tag tag-config">À CONFIGURER</span>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon">📊</div>
+        <div>
+          <div class="file-name">stats.json</div>
+          <div class="file-desc">Statistiques des tickets : ouvertures, fermetures, temps de résolution, notations.</div>
+          <span class="file-tag tag-auto">AUTO-GÉNÉRÉ</span>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon">⭐</div>
+        <div>
+          <div class="file-name">xp.json</div>
+          <div class="file-desc">Données XP et niveaux de chaque membre. Mis à jour à chaque message.</div>
+          <span class="file-tag tag-auto">AUTO-GÉNÉRÉ</span>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon">💰</div>
+        <div>
+          <div class="file-name">wallet.json</div>
+          <div class="file-desc">Solde de crédits de chaque membre. Alimenté automatiquement par les passages de niveau.</div>
+          <span class="file-tag tag-auto">AUTO-GÉNÉRÉ</span>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon">⏰</div>
+        <div>
+          <div class="file-name">reminders.json</div>
+          <div class="file-desc">Rappels en attente. Rechargés automatiquement si le bot redémarre.</div>
+          <span class="file-tag tag-auto">AUTO-GÉNÉRÉ</span>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon">🤖</div>
+        <div>
+          <div class="file-name">index.js</div>
+          <div class="file-desc">Code principal du bot. Contient tous les modules et commandes.</div>
+          <span class="file-tag tag-config">FICHIER PRINCIPAL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop JSON example -->
+    <div class="reveal" style="margin-top: 48px;">
+      <div class="section-label" style="margin-bottom: 16px;">Exemple — shop.json</div>
+      <div class="shop-example">
+        <div class="shop-header">
+          <div class="dot r"></div>
+          <div class="dot y"></div>
+          <div class="dot g"></div>
+          <span style="margin-left: 8px;">shop.json</span>
+        </div>
+        <div class="shop-body">
+<span class="json-brace">[</span><br>
+&nbsp;&nbsp;<span class="json-brace">{</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"id"</span>: <span class="json-str">"nitro1"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"name"</span>: <span class="json-str">"Discord Nitro 1 mois"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"emoji"</span>: <span class="json-str">"💎"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"price"</span>: <span class="json-num">500</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="json-key">"codes"</span>: <span class="json-brace">[</span><span class="json-str">"CODE-XXXX-1"</span>, <span class="json-str">"CODE-XXXX-2"</span><span class="json-brace">]</span><br>
+&nbsp;&nbsp;<span class="json-brace">}</span><br>
+<span class="json-brace">]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">UnioraBot</div>
+  <div>discord.js v14 · Node.js 21 · Pterodactyl</div>
+  <div style="margin-top: 8px; font-size: 11px; opacity: 0.5;">Documentation interne — équipe staff</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 60);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
